@@ -2,15 +2,15 @@
 
 ## 1. Project Overview
 
-**TradeX** is a full-stack, real-time stock trading simulation platform built on the MERN stack. It allows users to create an account, track live Indian stock market data (NSE/BSE), execute simulated buy/sell orders, and manage their portfolio — all through a modern, responsive web interface.
+**TradeX** is a full-stack stock trading simulation platform built on the MERN stack. It allows users to create an account, view Indian stock market quotes (NSE/BSE), execute simulated buy/sell orders, and manage their portfolio — all through a modern, responsive web interface. When Yahoo Finance quotes are unavailable, the backend uses mock quotes.
 
 ### What Makes This Project Stand Out
-- Uses **real-time market data** from Yahoo Finance, not dummy/mock data.
-- **WebSocket-based live updates** via Socket.io — the server pushes price changes to all connected clients every 15 seconds.
+- Uses Yahoo Finance for stock and index quotes, with **marked mock quotes as a fallback** when the provider is unavailable.
+- **Socket.io updates** broadcast indices and a fixed set of stock quotes to connected clients every 15 seconds.
 - **Secure cookie-based authentication** (httpOnly JWT cookies) that works seamlessly across two separate React applications running on different ports.
-- **Joi schema validation** on every API endpoint to ensure data integrity before it hits the database.
+- **Joi request-body validation** on signup, login, and order creation.
 - Proper **weighted average cost calculation** when buying the same stock multiple times.
-- **Full Buy & Sell flow** with holding quantity validation, live price fetching, and sell-from-holdings capability.
+- **Simulated Buy & Sell flow** with holding-quantity validation; order placement is blocked when only mock market data is available.
 
 ---
 
@@ -68,7 +68,7 @@ This separation mirrors how real companies build products — e.g., Zerodha has 
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
 | Frontend UI | React.js 18 | Component-based UI rendering |
-| Routing | React Router v6 | SPA navigation without page reloads |
+| Routing | React Router v7 (frontend), v6 (dashboard) | SPA navigation without page reloads |
 | HTTP Client | Axios | API requests with `withCredentials` for cookie support |
 | Real-Time | Socket.io Client | WebSocket connection for live market data |
 | Charts | Chart.js + react-chartjs-2 | Portfolio visualization (Doughnut, Bar charts) |
@@ -77,8 +77,8 @@ This separation mirrors how real companies build products — e.g., Zerodha has 
 | Real-Time Server | Socket.io | WebSocket server for broadcasting market data |
 | Database | MongoDB Atlas + Mongoose | Cloud-hosted NoSQL database with ODM |
 | Auth | JWT + bcryptjs | Token-based authentication with password hashing |
-| Validation | Joi | Schema-based request body validation |
-| Market Data | yahoo-finance2 v3 | Live stock quotes, index data, and stock search |
+| Validation | Joi | Request-body validation for signup, login, and order creation |
+| Market Data | yahoo-finance2 v3 | Yahoo Finance quotes and search, with mock quote fallback for quote failures |
 
 ---
 
@@ -112,7 +112,7 @@ Cookie automatically sent with every future request
 **Why httpOnly Cookies instead of localStorage?**
 - `httpOnly` cookies **cannot be accessed by JavaScript** (`document.cookie` won't return it), which prevents XSS (Cross-Site Scripting) attacks from stealing tokens.
 - `localStorage` tokens are vulnerable — any injected script can read `localStorage.getItem("token")` and steal the user's session.
-- Cookies with `sameSite: "lax"` work across different ports on localhost, enabling seamless auth between frontend (3000) and dashboard (3001).
+- In development, cookies use `sameSite: "lax"` and work across localhost ports. In production (`NODE_ENV=production`), cookies use `sameSite: "none"` and `secure: true` so the separately hosted apps can send credentials over HTTPS.
 
 **Design Rationale:** *httpOnly cookies were selected over localStorage for JWT storage because localStorage is accessible to any client-side JavaScript, exposing it to XSS vulnerabilities. httpOnly cookies are hidden from client-side JS and automatically attached to matching cross-origin requests, simplifying authentication header management.*
 
@@ -141,18 +141,17 @@ Backend (Server)                          Dashboard (Client)
       │                                        │
 ```
 
-**Before (Polling):** The dashboard called `GET /api/indices` every 30 seconds using `setInterval`. This means:
-- Unnecessary HTTP overhead (headers, connection setup) every 30 seconds.
-- The client asks "do you have new data?" even when nothing changed.
-- 30-second delay worst case before seeing new prices.
+The backend fetches index quotes and a fixed list of ten stock quotes from Yahoo Finance every 15 seconds, then broadcasts the results to connected clients over Socket.io. It also broadcasts immediately when a client connects. This removes repeated market-data HTTP requests from the dashboard, but the backend still polls the external quote provider on that interval.
 
-**After (WebSocket Push):** The server maintains a persistent connection and **pushes** data when it's ready:
-- Single persistent TCP connection (no repeated HTTP overhead).
-- Server decides when to send data — no wasted requests.
-- 15-second update interval, easily configurable.
+If a quote request fails or returns unusable data, the backend supplies a fluctuating mock quote and marks it with `isMockData: true`. The dashboard displays a market-data-unavailable warning and disables order placement for that quote.
+
+**WebSocket behavior:**
+- A persistent Socket.io connection delivers `indicesUpdate` and `stocksUpdate` events.
+- Updates are broadcast to all connected clients; they are not personalized by user or watchlist.
+- The server broadcasts on a fixed 15-second interval, regardless of whether prices changed.
 - Connection status indicator (green/red dot) shows users the live state.
 
-**Design Rationale:** *HTTP polling was upgraded to WebSockets via Socket.io to meet low-latency data delivery requirements for financial dashboards. Unlike polling, which consumes unnecessary bandwidth checking for unchanged state, WebSockets allow server-driven push updates only when data updates occur.*
+**Design Rationale:** *Socket.io keeps the dashboard from polling the backend for market updates. The backend still polls Yahoo Finance every 15 seconds and broadcasts each batch to all connected clients.*
 
 ---
 
@@ -167,6 +166,9 @@ Joi validates: symbol exists, qty > 0, price > 0, mode = BUY
         │
         ▼
 JWT cookie verified → userId extracted
+        │
+        ▼
+Backend checks that the current quote is not mock data
         │
         ▼
 Order saved to MongoDB: { userId, symbol, name, qty, price, mode: "BUY" }
@@ -247,7 +249,9 @@ The `GeneralContextProvider` wraps the entire dashboard (WatchList + all Routes)
 </GeneralContextProvider>
 ```
 
-**Design Rationale:** *The transaction engine employs a weighted average cost accounting model aligned with industry-standard brokerage software. Quantity validation is enforced across both client and server boundaries to block invalid short sales, while React Context manages global execution modal state.*
+The dashboard initializes the order price from a quote, but the price field is editable. The backend validates that the submitted price is positive and that market data is available; it does not compare the submitted price with the current quote. Orders are simulated and do not execute on an exchange.
+
+**Design Rationale:** *The transaction engine uses weighted average cost accounting. Sell quantities are checked in the UI and again against the user's holdings on the server, while React Context manages global execution modal state.*
 
 ---
 
@@ -285,7 +289,9 @@ app.post("/newOrder", validate(orderSchema), async (req, res) => {
 | `password: "ab"` | "Password must be at least 6 characters" |
 | Unknown fields | Automatically stripped (security) |
 
-**Design Rationale:** *Joi schema validation acts as a centralized gatekeeper for request integrity. By wrapping validation in a higher-order middleware factory with `stripUnknown: true`, invalid inputs are caught early and mass-assignment payload vulnerabilities are automatically mitigated.*
+Joi is applied to the signup, login, and order request bodies. Other endpoints, including market-data reads, do not pass through this Joi middleware.
+
+**Design Rationale:** *The validation middleware rejects invalid request bodies and strips unknown body fields on the routes where it is enabled. This should not be read as validation on every API endpoint or as a substitute for authorization checks.*
 
 ---
 
@@ -294,11 +300,11 @@ app.post("/newOrder", validate(orderSchema), async (req, res) => {
 When the dashboard requests holdings (`GET /allHoldings`), the backend doesn't just return the static data from MongoDB. It:
 
 1. Fetches the user's holdings from the database (symbol, qty, avg cost).
-2. Calls Yahoo Finance API for the **live current price** of each stock.
+2. Requests a quote for each stock through the backend quote helper. If Yahoo Finance is unavailable, the helper returns a marked mock quote.
 3. Calculates P&L, net change %, and day change % dynamically.
-4. Returns the enriched data to the frontend.
+4. Returns the enriched data to the frontend. Consequently, displayed P&L can be based on mock prices while the provider is unavailable.
 
-This means the holdings page always shows **real-time profit/loss** without storing prices in the database.
+Prices are not stored in the holdings collection; the page calculates P&L from the quote returned for each request.
 
 ---
 
@@ -363,16 +369,16 @@ This also prevents duplicate holdings — a user can only have one holding entry
 ### Market Data
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/quote/:symbol` | Get live quote for a single stock |
-| GET | `/api/quotes?symbols=X,Y` | Get live quotes for multiple stocks |
-| GET | `/api/indices` | Get live NIFTY 50 and SENSEX data |
+| GET | `/api/quote/:symbol` | Get a quote for one stock; response includes `isMockData` |
+| GET | `/api/quotes?symbols=X,Y` | Get quotes for multiple stocks; each result includes `isMockData` |
+| GET | `/api/indices` | Get NIFTY 50 and SENSEX quotes |
 | GET | `/api/search?q=tata` | Search for stocks by name/symbol |
 
 ### Portfolio (Requires Authentication)
 | Method | Endpoint | Middleware | Description |
 |--------|----------|------------|-------------|
-| GET | `/allHoldings` | JWT cookie | Get user's holdings with live prices |
-| GET | `/allPositions` | JWT cookie | Get user's positions with live prices |
+| GET | `/allHoldings` | JWT cookie | Get user's holdings enriched with quotes (which may be mock) |
+| GET | `/allPositions` | JWT cookie | Get user's positions enriched with quotes (which may be mock) |
 | GET | `/allOrders` | JWT cookie | Get user's order history |
 | POST | `/newOrder` | JWT cookie + `validate(orderSchema)` | Execute a buy/sell order |
 
@@ -389,11 +395,11 @@ This also prevents duplicate holdings — a user can only have one holding entry
 | Threat | Protection |
 |--------|-----------|
 | XSS (token theft) | `httpOnly: true` cookie — JS cannot access the token |
-| CSRF | `sameSite: "lax"` — cookie only sent for same-site or top-level navigation |
-| Password cracking | `bcrypt` with 12 salt rounds — computationally expensive to brute-force |
-| Injection attacks | Joi validation strips unknown fields and enforces strict data types |
-| Unauthorized data access | Every DB query filters by `userId` extracted from JWT |
-| CORS abuse | Explicit `origin` whitelist: only localhost:3000 and localhost:3001 |
+| CSRF | Development cookies use `sameSite: "lax"`; production cross-site cookies use `sameSite: "none"` with `secure: true`. No CSRF-token middleware is configured. |
+| Password cracking | Passwords are hashed with `bcryptjs` |
+| Request-body integrity | Joi validates signup, login, and order bodies and strips unknown fields on those routes |
+| Unauthorized portfolio access | Portfolio queries are scoped to the `userId` extracted from the JWT |
+| CORS abuse | CORS allows localhost origins plus origins configured through `FRONTEND_URL` and `DASHBOARD_URL` |
 
 ---
 
@@ -403,17 +409,17 @@ This also prevents duplicate holdings — a user can only have one holding entry
 > Stock portfolios have a flexible schema — different stocks have different attributes. MongoDB's document model lets me store and query user-specific data efficiently. The compound index `{ userId, symbol }` gives me fast lookups for "does this user already hold this stock?" — which is critical for the buy/sell flow.
 
 **Q: How does authentication work across two different React apps?**
-> Both apps run on localhost but on different ports (3000 and 3001). Since cookies are scoped by domain (not port), a cookie set by the backend (localhost:3002) is automatically sent by both the frontend and the dashboard when they make requests to the backend. I use `sameSite: "lax"` and `withCredentials: true` on Axios to make this work.
+> In development, both apps use localhost on different ports, and Axios sends cookies with `withCredentials: true`. In production, the backend sets `secure: true` and `sameSite: "none"` when `NODE_ENV=production`; the frontend origins must also be configured in the backend CORS allowlist.
 
 **Q: What happens if the Yahoo Finance API goes down?**
-> I use `Promise.allSettled()` instead of `Promise.all()` when fetching stock prices. This means if one stock's API call fails, the rest still succeed. For holdings enrichment, if a live price can't be fetched, I fall back to the user's average purchase price so the page still renders.
+> Quote requests use `Promise.allSettled()` for groups of symbols. The shared quote helper returns mock data when Yahoo Finance fails, and marks the quote with `isMockData`. Holdings and positions can therefore be enriched using mock prices; the order endpoint rejects trades when its quote is mock.
 
 **Q: How would you scale this for production?**
-> 1. Replace the 15-second polling of Yahoo Finance with a proper market data feed.
+> 1. Replace the backend's 15-second Yahoo Finance polling with a proper market data feed.
 > 2. Add Redis for caching frequently requested stock prices.
 > 3. Use Socket.io rooms to send each user only the stocks they're watching (currently broadcasts everything).
 > 4. Deploy the three apps behind an Nginx reverse proxy on a single domain with path-based routing.
-> 5. Move from `sameSite: lax` to `sameSite: strict` with HTTPS and `secure: true` cookies.
+> 5. Add explicit CSRF protection appropriate for the production cookie configuration.
 
 **Q: Why Socket.io instead of Server-Sent Events (SSE)?**
 > Socket.io provides bidirectional communication — right now I only push data, but if I add features like "alert me when RELIANCE crosses ₹1,500", the client would need to send messages to the server too. Socket.io also handles reconnection, fallback to polling, and room-based broadcasting out of the box.
@@ -422,11 +428,11 @@ This also prevents duplicate holdings — a user can only have one holding entry
 
 ## 9. Key Technical Accomplishments
 
-- Built a **full-stack MERN trading platform** with real-time market data integration via Yahoo Finance API, serving live stock quotes and index data for NSE/BSE markets.
-- Implemented **WebSocket-based real-time data delivery** using Socket.io, replacing HTTP polling and reducing client-server data latency by ~50%.
+- Built a **full-stack MERN trading simulation** that retrieves Yahoo Finance stock and index quotes and falls back to marked mock quotes when the provider is unavailable.
+- Implemented **Socket.io market-data delivery**: the backend polls Yahoo Finance every 15 seconds and broadcasts quote updates to connected clients.
 - Designed a **secure, cross-origin authentication system** using JWT stored in httpOnly cookies with bcrypt password hashing, supporting seamless session sharing across two independent React applications.
-- Built a **Joi-powered validation middleware** layer that enforces strict input schemas on all API endpoints, preventing invalid data from reaching the database.
-- Engineered a **dynamic portfolio engine** that enriches static holdings data with live market prices to calculate real-time P&L using weighted average cost methodology.
+- Built a **Joi-powered validation middleware** for signup, login, and order request bodies.
+- Engineered a **dynamic portfolio view** that enriches holdings with fetched quotes (which may be mock data during provider outages) and calculates P&L using weighted average cost methodology.
 - Developed **user-scoped database schemas** with compound unique indexes in MongoDB, ensuring complete data isolation between users.
 - Implemented a **complete Buy & Sell trading flow** with dual entry points (watchlist and holdings table), client-server holding validation, and React Context-based modal state management.
 
@@ -457,3 +463,18 @@ MONGO_URL=your_mongodb_connection_string
 TOKEN_KEY=your_jwt_secret_key
 PORT=3002
 ```
+
+### Optional React App Environment Variables
+Set these when the local URLs differ from the defaults, or when building for deployment:
+
+```env
+# frontend
+REACT_APP_API_URL=http://localhost:3002
+REACT_APP_DASHBOARD_URL=http://localhost:3001
+
+# dashboard
+REACT_APP_API_URL=http://localhost:3002
+REACT_APP_FRONTEND_URL=http://localhost:3000
+```
+
+In production, also set backend `NODE_ENV=production`, `FRONTEND_URL`, and `DASHBOARD_URL`. See the [deployment guide](./DEPLOYMENT_GUIDE.md).
