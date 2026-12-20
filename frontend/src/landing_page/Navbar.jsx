@@ -1,9 +1,38 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigationType } from "react-router-dom";
 import axios from "axios";
 
 function Navbar() {
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef(null);
+  const location = useLocation();
+  const navigationType = useNavigationType();
+
+  useLayoutEffect(() => {
+    setOpen(false);
+    if (navigationType !== "POP" && !location.hash) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [location, navigationType]);
+
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 992px)");
+    const close = () => setOpen(false);
+    const onEscape = (event) => {
+      if (event.key === "Escape") {
+        close();
+        toggleRef.current?.focus();
+      }
+    };
+    desktop.addEventListener("change", close);
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("keydown", onEscape);
+    };
+  }, [open]);
+
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState("");
 
@@ -41,7 +70,13 @@ function Navbar() {
 
   return (
     <nav
+      aria-label="Main"
       className="navbar navbar-expand-lg border-bottom sticky-top"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
       style={{
         backgroundColor: "#FFF",
         paddingTop: "0.5rem",
@@ -49,7 +84,7 @@ function Navbar() {
         minHeight: "56px",
       }}
     >
-      <div className="container" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <div className="container">
         {/* Logo */}
         <Link className="navbar-brand d-flex align-items-center m-0" to="/" onClick={() => setOpen(false)}>
           <span
@@ -64,39 +99,31 @@ function Navbar() {
           </span>
         </Link>
         <button
+          type="button"
+          ref={toggleRef}
           className="navbar-toggler"
-          aria-label="Toggle navigation"
+          aria-label={open ? "Close navigation" : "Open navigation"}
           aria-expanded={open}
           aria-controls="site-links"
           onClick={() => setOpen(!open)}
         >
-          <span className="navbar-toggler-icon" />
+          {open ? <span aria-hidden="true">&times;</span> : <span className="navbar-toggler-icon" />}
         </button>
+        {open && (
+          <div className="nav-backdrop d-lg-none" aria-hidden="true" onClick={() => setOpen(false)} />
+        )}
         <ul
           id="site-links"
           className={`navbar-nav gap-lg-3 align-items-lg-center ${open ? "d-flex" : "d-none d-lg-flex"}`}
           onClick={() => setOpen(false)}
         >
-          <li className="nav-item">
-            <Link className="nav-link" to="/about">
-              About
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link className="nav-link" to="/product">
-              Product
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link className="nav-link" to="/pricing">
-              Pricing
-            </Link>
-          </li>
-          <li className="nav-item">
-            <Link className="nav-link" to="/support">
-              Support
-            </Link>
-          </li>
+          {["About", "Product", "Pricing", "Support"].map((label) => (
+            <li className="nav-item" key={label}>
+              <NavLink className="nav-link" to={"/" + label.toLowerCase()}>
+                {label}
+              </NavLink>
+            </li>
+          ))}
           {isLoggedIn && (
             <li className="nav-item">
               <a
@@ -136,9 +163,9 @@ function Navbar() {
             </li>
           ) : (
             <li className="nav-item">
-              <Link className="nav-link" to="/signup">
+              <NavLink className="nav-link" to="/signup">
                 Login/Signup
-              </Link>
+              </NavLink>
             </li>
           )}
         </ul>
