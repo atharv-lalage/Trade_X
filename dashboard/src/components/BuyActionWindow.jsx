@@ -69,7 +69,7 @@ const BuyActionWindow = ({ uid }) => {
   const totalValue = (stockQuantity * stockPrice).toFixed(2);
 
   return (
-    <div className="container" id="buy-window" draggable="true">
+    <div className="container" id="buy-window">
       <div className="header">
         <h3>
           {stockName} <span>{uid}</span>
@@ -90,6 +90,7 @@ const BuyActionWindow = ({ uid }) => {
             <legend>Qty.</legend>
             <input
               type="number"
+              aria-label="Quantity"
               name="qty"
               id="qty"
               min="1"
@@ -101,6 +102,7 @@ const BuyActionWindow = ({ uid }) => {
             <legend>Price</legend>
             <input
               type="number"
+              aria-label="Price"
               name="price"
               id="price"
               step="0.05"

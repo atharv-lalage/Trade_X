@@ -3,9 +3,9 @@ import React from "react";
 function Footer() {
   return (
     <footer className="bg-light border-top">
-      <div className="container mt-5 mb-3">
-        <div className="row mt-5 ">
-          <div className="col">
+      <div className="container mt-4 mt-lg-5 mb-3">
+        <div className="row mt-4 mt-lg-5 ">
+          <div className="col-12 col-sm-6 col-lg-3 mb-3">
             <span
               style={{
                 fontWeight: 600,
@@ -18,7 +18,7 @@ function Footer() {
             </span>
             <p>&copy; 2010 - 2025, TradeX Broking Ltd. All rights reserved.</p>
           </div>
-          <div className="col ">
+          <div className="col-12 col-sm-6 col-lg-3 mb-3">
             <p>Company</p>
             <a href="">About</a>
             <br />
@@ -34,7 +34,7 @@ function Footer() {
             <br />
             <a href="">Open source</a> <br />
           </div>
-          <div className="col">
+          <div className="col-12 col-sm-6 col-lg-3 mb-3">
             <p>Support</p>
             <a href="">Contact us</a>
             <br />
@@ -50,7 +50,7 @@ function Footer() {
             <br />
             <a href="">Z-Connect blog</a> <br />
           </div>
-          <div className="col">
+          <div className="col-12 col-sm-6 col-lg-3 mb-3">
             <p>Account</p>
             <a href="">Open demat account</a>
             <br />
@@ -67,7 +67,7 @@ function Footer() {
             <a href="">MTF</a> <br />
           </div>
         </div>
-        <div className="mt-5 text-muted" style={{ fontSize: "12px" }}>
+        <div className="mt-4 mt-lg-5 text-muted" style={{ fontSize: "12px" }}>
           <p>
             TradeX Broking Ltd.: Member of NSE, BSE​ &​ MCX – SEBI Registration
             no.: INZ000031633 CDSL/NSDL: Depository services through TradeX

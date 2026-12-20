@@ -4,8 +4,8 @@ function Stats() {
   return (
     <div className="container p-3">
       <div className="row">
-        <div className="col-6 p-5">
-          <h1 className="fs-2 mb-5">Trust with confidence</h1>
+        <div className="col-12 col-lg-6 p-3 p-xl-5">
+          <h1 className="fs-2 mb-4 mb-lg-5">Trust with confidence</h1>
 
           <h2 className="fs-4">Customer-first always</h2>
           <p className="text-muted">
@@ -33,14 +33,14 @@ function Stats() {
             transactions, but actively help you do better with your money.
           </p>
         </div>
-        <div className="col-6 p-5 mb-5">
+        <div className="col-12 col-lg-6 p-3 p-xl-5 mb-4 mb-lg-5">
           <img
             src="media/images/ecosystem.png"
             alt="ecosystem"
             style={{ width: "90%" }}
           />
-          <div className="text-center">
-            <a href="" className="mx-5" style={{ textDecoration: "none" }}>
+          <div className="d-flex flex-wrap justify-content-center gap-3">
+            <a href="" style={{ textDecoration: "none" }}>
               Explore our products{" "}
               <i className="fa fa-long-arrow-right" aria-hidden="true"></i>
             </a>

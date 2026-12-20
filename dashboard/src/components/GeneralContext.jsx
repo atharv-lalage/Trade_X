@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Modal from "@mui/material/Modal";
 import BuyActionWindow from "./BuyActionWindow";
 import SellActionWindow from "./SellActionWindow";
 
@@ -46,8 +47,15 @@ export const GeneralContextProvider = (props) => {
       }}
     >
       {props.children}
-      {isBuyWindowOpen && <BuyActionWindow uid={selectedStockUID} />}
-      {isSellWindowOpen && <SellActionWindow uid={selectedStockUID} />}
+      <Modal
+        open={isBuyWindowOpen || isSellWindowOpen}
+        onClose={isBuyWindowOpen ? handleCloseBuyWindow : handleCloseSellWindow}
+      >
+        <div role="dialog" aria-modal="true" aria-label={isBuyWindowOpen ? "Buy stock" : "Sell stock"}>
+          {isBuyWindowOpen && <BuyActionWindow uid={selectedStockUID} />}
+          {isSellWindowOpen && <SellActionWindow uid={selectedStockUID} />}
+        </div>
+      </Modal>
     </GeneralContext.Provider>
   );
 };

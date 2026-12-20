@@ -22,51 +22,42 @@ footer a:hover {
   text-decoration: none !important;
 }
 
-/* Normal navbar styles */
-.navbar {
-  background: #333;
-  color: white;
-  display: flex;
-  justify-content: space-between;
+img {
+  max-width: 100%;
+  height: auto;
 }
 
-.navbar-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
+#site-links, footer {
+  overflow-wrap: anywhere;
 }
 
-.menu {
-  display: flex;
-  gap: 32px;
-  font-size: 1rem;
-}
-
-/* Responsive styles for small screens */
-@media (max-width: 600px) {
-  .navbar-container {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .menu {
-    display: none !important;
-    flex-direction: column !important;
+@media (max-width: 991.98px) {
+  #site-links {
     width: 100%;
-    background: #fff;
-    position: absolute;
-    top: 56px;
-    left: 0;
-    z-index: 1000;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    gap: 0;
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
   }
-  .menu.open {
-    display: flex !important;
+
+  #site-links .nav-link {
+    padding-block: 10px;
   }
-  .hamburger {
-    display: block !important;
-    margin-left: auto;
+
+  #supportHero #supportWrapper {
+    margin: 0;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  #supportHero .row a {
+    display: block;
+    padding-block: 8px;
+    line-height: 1.5;
+  }
+
+  .form_container {
+    width: calc(100% - 32px);
+    padding: 24px 20px;
   }
 }
 

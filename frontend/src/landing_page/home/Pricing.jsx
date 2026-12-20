@@ -2,9 +2,9 @@ import React from "react";
 
 function Pricing() {
   return (
-    <div className="container mt-5 ">
+    <div className="container mt-4 mt-lg-5 ">
       <div className="row">
-        <div className="col-4">
+        <div className="col-12 col-lg-4">
           <h1 className="mb-3 fs-2">Unbeatable pricing</h1>
           <p>
             We pioneered the concept of discount broking and price transparency
@@ -16,16 +16,16 @@ function Pricing() {
           </a>
         </div>
 
-        <div className="col-2"></div>
+        <div className="d-none d-lg-block col-lg-2"></div>
 
-        <div className="col-6 mb-5">
+        <div className="col-12 col-lg-6 mt-4 mt-lg-0 mb-4 mb-lg-5">
           <div className="row text-center">
             <div className="col p-3 border">
               <h1 className="mb-3">
                 <i className="fa fa-inr" aria-hidden="true"></i>0
               </h1>
               <p>
-                Free quity delivery and <br />
+                Free equity delivery and <br />
                 direct mutual funds
               </p>
             </div>

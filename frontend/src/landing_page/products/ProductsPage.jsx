@@ -47,7 +47,7 @@ function ProductsPage() {
         googlePlay=""
         appStore=""
       />
-      <p className="text-center fs-5 mt-5">
+      <p className="text-center fs-5 mt-4 mt-lg-5">
         Want to know more about our technology stack? Check out the{" "}
         <a href="" style={{ textDecoration: "none" }}>
           TradeX.tech{" "}

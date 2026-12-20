@@ -3,9 +3,9 @@ import React from "react";
 function CreateTicket() {
   return (
     <div className="container">
-      <div className="row p-5 mt-5">
+      <div className="row p-3 p-xl-5 mt-4 mt-lg-5">
         <h1 className="fs-3">To create a ticket, select a relevant topic</h1>
-        <div className="col-4 p-5 mt-2 mb-2">
+        <div className="col-12 col-lg-4 p-3 p-xl-5 mt-2 mb-2">
           <h4>
             <i className="fa-solid fa-circle-plus"></i> Account Opening
           </h4>
@@ -38,7 +38,7 @@ function CreateTicket() {
           </a>
           <br />
         </div>
-        <div className="col-4 p-5 mt-2 mb-2">
+        <div className="col-12 col-lg-4 p-3 p-xl-5 mt-2 mb-2">
           <h4>
             <i className="fa-solid fa-user"></i> Your TradeX Account
           </h4>
@@ -63,7 +63,7 @@ function CreateTicket() {
           </a>
           <br />
         </div>
-        <div className="col-4 p-5 mt-2 mb-2">
+        <div className="col-12 col-lg-4 p-3 p-xl-5 mt-2 mb-2">
           <h4>
             <i className="fa-solid fa-hand-holding-dollar"></i> Your TradeX
             Account
@@ -97,7 +97,7 @@ function CreateTicket() {
           </a>
           <br />
         </div>
-        <div className="col-4 p-5 mt-2 mb-2">
+        <div className="col-12 col-lg-4 p-3 p-xl-5 mt-2 mb-2">
           <h4>
             <i className="fa-regular fa-credit-card"></i> Funds
           </h4>
@@ -118,7 +118,7 @@ function CreateTicket() {
           </a>
           <br />
         </div>
-        <div className="col-4 p-5 mt-2 mb-2">
+        <div className="col-12 col-lg-4 p-3 p-xl-5 mt-2 mb-2">
           <h4>
             <i className="fa-solid fa-circle-notch"></i> Console
           </h4>
@@ -147,7 +147,7 @@ function CreateTicket() {
           </a>
           <br />
         </div>
-        <div className="col-4 p-5 mt-2">
+        <div className="col-12 col-lg-4 p-3 p-xl-5 mt-2">
           <h4>
             <i className="fa-regular fa-circle"></i> Coin
           </h4>

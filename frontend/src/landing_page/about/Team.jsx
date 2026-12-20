@@ -2,15 +2,15 @@ import React from "react";
 
 function Team() {
   return (
-    <div className="container p-5">
+    <div className="container p-3 p-xl-5">
       <div className="row">
         <h1 className="text-center fs-3" style={{ fontWeight: "500" }}>
           People
         </h1>
       </div>
 
-      <div className="row p-5  ">
-        <div className="col-6 p-5 text-center fs-6">
+      <div className="row p-3 p-xl-5  ">
+        <div className="col-12 col-lg-6 p-3 p-xl-5 text-center fs-6">
           <img
             src="media/images/ironMan.png"
             alt="Iron Man"
@@ -20,7 +20,7 @@ function Team() {
           <h6>Founder, CEO</h6>
         </div>
 
-        <div className="col-6 mt-5">
+        <div className="col-12 col-lg-6 mt-4 mt-lg-5">
           <p className="fs-6">
             Nithin bootstrapped and founded TradeX in 2010 to overcome the
             hurdles he faced during his decade long stint as a trader. Today,

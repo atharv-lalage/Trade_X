@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useContext, useCallback } from "react";
 import GeneralContext from "./GeneralContext";
-import { Tooltip, Grow } from "@mui/material";
-import {
-  BarChartOutlined,
-  KeyboardArrowDown,
-  KeyboardArrowUp,
-  MoreHoriz,
-} from "@mui/icons-material";
+import Tooltip from "@mui/material/Tooltip";
+import Grow from "@mui/material/Grow";
+import BarChartOutlined from "@mui/icons-material/BarChartOutlined";
+import KeyboardArrowDown from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowUp from "@mui/icons-material/KeyboardArrowUp";
+import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import { getQuotes, searchStocks, DEFAULT_WATCHLIST } from "../services/stockApi";
 import { socket } from "./TopBar";
 import { DoughnutChart } from "./DoughnutChart";
@@ -146,7 +145,8 @@ const WatchList = () => {
           type="text"
           name="search"
           id="search"
-          placeholder="Search eg: Reliance, TCS, Infosys..."
+          aria-label="Search stocks"
+          placeholder="Search stocks"
           className="search"
           value={searchQuery}
           onChange={(e) => handleSearch(e.target.value)}
@@ -222,7 +222,7 @@ const WatchList = () => {
         </ul>
       )}
 
-      {stocks.length > 0 && <DoughnutChart data={data} />}
+      {stocks.length > 0 && <div className="watchlist-chart"><DoughnutChart data={data} /></div>}
     </div>
   );
 };
@@ -230,16 +230,6 @@ const WatchList = () => {
 export default WatchList;
 
 const WatchListItem = ({ stock, onRemove }) => {
-  const [showWatchlistActions, setShowWatchlistActions] = useState(false);
-
-  const handleMouseEnter = () => {
-    setShowWatchlistActions(true);
-  };
-
-  const handleMouseLeave = () => {
-    setShowWatchlistActions(false);
-  };
-
   const formatPrice = (num) => {
     if (!num && num !== 0) return "—";
     return num.toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -252,12 +242,12 @@ const WatchListItem = ({ stock, onRemove }) => {
   };
 
   return (
-    <li onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+    <li>
       <div className="item">
         <p className={stock.isDown ? "down" : "up"}>
           {stock.name || stock.symbol}
         </p>
-        <div className="itemInfo">
+        <div className="item-info">
           <span className="percent">{formatPercent(stock.changePercent)}</span>
           {stock.isDown ? (
             <KeyboardArrowDown className="down" />
@@ -267,9 +257,7 @@ const WatchListItem = ({ stock, onRemove }) => {
           <span className="price">{formatPrice(stock.price)}</span>
         </div>
       </div>
-      {showWatchlistActions && (
-        <WatchListActions uid={stock.symbol} onRemove={onRemove} />
-      )}
+      <WatchListActions uid={stock.symbol} onRemove={onRemove} />
     </li>
   );
 };
@@ -323,8 +311,8 @@ const WatchListActions = ({ uid, onRemove }) => {
           TransitionComponent={Grow}
           onClick={onRemove}
         >
-          <button className="action">
-            <MoreHoriz className="icon" />
+          <button className="action" aria-label={`Remove ${uid}`}>
+            <DeleteOutline className="icon" />
           </button>
         </Tooltip>
       </span>

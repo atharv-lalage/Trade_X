@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import axios from "axios";
 
 const Menu = () => {
-  const [selectedMenu, setSelectedMenu] = useState(0);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [username, setUsername] = useState("User");
 
@@ -19,10 +18,6 @@ const Menu = () => {
       })
       .catch(() => {});
   }, []);
-
-  const handleMenuClick = (index) => {
-    setSelectedMenu(index);
-  };
 
   const handleProfileClick = () => {
     setIsProfileDropdownOpen(!isProfileDropdownOpen);
@@ -42,9 +37,6 @@ const Menu = () => {
     window.location.href = process.env.REACT_APP_FRONTEND_URL || "https://tradex-home.vercel.app";
   };
 
-  const menuClass = "menu";
-  const activeMenuClass = "menu selected";
-
   // Generate avatar initials
   const initials = username
     ? username.slice(0, 2).toUpperCase()
@@ -52,138 +44,37 @@ const Menu = () => {
 
   return (
     <div className="menu-container">
-      <img src="logo.png" alt="Logo" style={{ width: "50px" }} />
-      <div className="menus">
+      <img src="/logo.png" alt="TradeX" width="50" />
+      <NavLink to="/watchlist" className="watchlist-link" onClick={() => setIsProfileDropdownOpen(false)}>Watchlist</NavLink>
+      <nav className="menus" aria-label="Dashboard">
         <ul>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/"
-              onClick={() => handleMenuClick(0)}
-            >
-              <p className={selectedMenu === 0 ? activeMenuClass : menuClass}>
-                Dashboard
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/orders"
-              onClick={() => handleMenuClick(1)}
-            >
-              <p className={selectedMenu === 1 ? activeMenuClass : menuClass}>
-                Orders
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/holdings"
-              onClick={() => handleMenuClick(2)}
-            >
-              <p className={selectedMenu === 2 ? activeMenuClass : menuClass}>
-                Holdings
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/positions"
-              onClick={() => handleMenuClick(3)}
-            >
-              <p className={selectedMenu === 3 ? activeMenuClass : menuClass}>
-                Positions
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/funds"
-              onClick={() => handleMenuClick(4)}
-            >
-              <p className={selectedMenu === 4 ? activeMenuClass : menuClass}>
-                Funds
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/apps"
-              onClick={() => handleMenuClick(6)}
-            >
-              <p className={selectedMenu === 6 ? activeMenuClass : menuClass}>
-                Apps
-              </p>
-            </Link>
-          </li>
+          {["Dashboard", "Orders", "Holdings", "Positions", "Funds", "Apps"].map((label) => (
+            <li key={label}>
+              <NavLink
+                to={label === "Dashboard" ? "/" : "/" + label.toLowerCase()}
+                className={({ isActive }) => isActive ? "menu selected" : "menu"}
+                onClick={() => setIsProfileDropdownOpen(false)}
+              >
+                {label}
+              </NavLink>
+            </li>
+          ))}
         </ul>
         <hr />
-
-        {/* Back to TradeX Home */}
         <a
           href={process.env.REACT_APP_FRONTEND_URL || "https://tradex-home.vercel.app"}
           className="home-link"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            padding: "8px 16px",
-            marginBottom: "8px",
-            color: "#4184f3",
-            textDecoration: "none",
-            fontSize: "0.85rem",
-            fontWeight: "500",
-            borderRadius: "4px",
-            transition: "background 0.2s",
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "#f0f4ff")}
-          onMouseLeave={(e) =>
-            (e.currentTarget.style.background = "transparent")
-          }
         >
           ← TradeX Home
         </a>
-
-        <div className="profile" onClick={handleProfileClick}>
-          <div className="avatar">{initials}</div>
-          <p className="username">{username}</p>
-        </div>
-
-        {/* Logout button */}
+        <button aria-label={`Account for ${username}`} className="profile" aria-expanded={isProfileDropdownOpen} onClick={handleProfileClick}>
+          <span className="avatar">{initials}</span>
+          <span className="username">{username}</span>
+        </button>
         {isProfileDropdownOpen && (
-          <div
-            style={{
-              padding: "8px 16px",
-              marginTop: "4px",
-            }}
-          >
-            <button
-              onClick={handleLogout}
-              style={{
-                width: "100%",
-                padding: "8px 16px",
-                background: "#fee2e2",
-                color: "#dc2626",
-                border: "1px solid #fecaca",
-                borderRadius: "6px",
-                cursor: "pointer",
-                fontSize: "0.85rem",
-                fontWeight: "500",
-                transition: "background 0.2s",
-              }}
-              onMouseEnter={(e) => (e.target.style.background = "#fecaca")}
-              onMouseLeave={(e) => (e.target.style.background = "#fee2e2")}
-            >
-              Logout
-            </button>
-          </div>
+          <button className="logout" onClick={handleLogout}>Logout</button>
         )}
-      </div>
+      </nav>
     </div>
   );
 };

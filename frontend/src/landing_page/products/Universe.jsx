@@ -2,16 +2,16 @@ import React from "react";
 
 function Universe() {
   return (
-    <div className="container p-5 mb-4">
+    <div className="container p-3 p-xl-5 mb-4">
       <div className="row text-center">
-        <h1 className="mt-5 fs-3">The TradeX Universe</h1>
+        <h1 className="mt-4 mt-lg-5 fs-3">The TradeX Universe</h1>
         <p className="fs-5 mt-2 mb-3">
           Extend your trading and investment experience even further with our
           partner platforms
         </p>
       </div>
       <div className="row text-center mt-3">
-        <div className="col-4 p-3">
+        <div className="col-12 col-sm-4 p-3">
           <img
             src="media/images/smallcaselogo.png"
             alt="Smallcase logo"
@@ -21,7 +21,7 @@ function Universe() {
             Thematic investing platform
           </p>
         </div>
-        <div className="col-4 p-3">
+        <div className="col-12 col-sm-4 p-3">
           <img
             src="media/images/streakLogo.png"
             alt="Streak logo"
@@ -29,7 +29,7 @@ function Universe() {
           />
           <p className="text-small text-muted mt-3">Algo &amp; strategy platform</p>
         </div>
-        <div className="col-4 p-3">
+        <div className="col-12 col-sm-4 p-3">
           <img
             src="media/images/sensibullLogo.svg"
             alt="Sensibull logo"
@@ -39,7 +39,7 @@ function Universe() {
         </div>
       </div>
       <div className="row text-center mt-4">
-        <div className="col-4 p-3">
+        <div className="col-12 col-sm-4 p-3">
           <img
             src="media/images/zerodhaFundhouse.png"
             alt="Fundhouse"
@@ -47,7 +47,7 @@ function Universe() {
           />
           <p className="text-small text-muted mt-3">Asset management</p>
         </div>
-        <div className="col-4 p-3">
+        <div className="col-12 col-sm-4 p-3">
           <img
             src="media/images/goldenpiLogo.png"
             alt="GoldenPi"
@@ -55,7 +55,7 @@ function Universe() {
           />
           <p className="text-small text-muted mt-3">Bonds trading platform</p>
         </div>
-        <div className="col-4 p-3">
+        <div className="col-12 col-sm-4 p-3">
           <img
             src="media/images/dittologo.png"
             alt="Ditto"
@@ -66,8 +66,7 @@ function Universe() {
       </div>
       <div className="row text-center">
         <button
-          className="p-2 btn btn-primary fs-5 mb-5 mt-4"
-          style={{ width: "20%", margin: "0 auto" }}
+          className="px-4 py-2 w-auto mx-auto btn btn-primary fs-5 mb-4 mb-lg-5 mt-4"
         >
           Sign up for free
         </button>

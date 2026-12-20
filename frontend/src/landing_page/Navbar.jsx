@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 
 function Navbar() {
+  const [open, setOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState("");
 
@@ -40,7 +41,7 @@ function Navbar() {
 
   return (
     <nav
-      className="navbar border-bottom sticky-top"
+      className="navbar navbar-expand-lg border-bottom sticky-top"
       style={{
         backgroundColor: "#FFF",
         paddingTop: "0.5rem",
@@ -48,12 +49,9 @@ function Navbar() {
         minHeight: "56px",
       }}
     >
-      <div
-        className="container d-flex justify-content-center align-items-center"
-        style={{ gap: "25.5rem" }}
-      >
+      <div className="container" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
         {/* Logo */}
-        <Link className="navbar-brand d-flex align-items-center m-0" to="/">
+        <Link className="navbar-brand d-flex align-items-center m-0" to="/" onClick={() => setOpen(false)}>
           <span
             style={{
               fontWeight: 600,
@@ -65,10 +63,19 @@ function Navbar() {
             TradeX
           </span>
         </Link>
-        {/* Nav Links */}
+        <button
+          className="navbar-toggler"
+          aria-label="Toggle navigation"
+          aria-expanded={open}
+          aria-controls="site-links"
+          onClick={() => setOpen(!open)}
+        >
+          <span className="navbar-toggler-icon" />
+        </button>
         <ul
-          className="navbar-nav flex-row mb-0 align-items-center"
-          style={{ gap: "32px", fontSize: "1rem" }}
+          id="site-links"
+          className={`navbar-nav gap-lg-3 align-items-lg-center ${open ? "d-flex" : "d-none d-lg-flex"}`}
+          onClick={() => setOpen(false)}
         >
           <li className="nav-item">
             <Link className="nav-link" to="/about">
